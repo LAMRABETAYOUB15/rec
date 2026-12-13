@@ -20,6 +20,7 @@ final class TTR_Recipe_Agent {
 		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'admin_notices' ) );
 		add_action( 'admin_post_ttr_test_gemini', array( __CLASS__, 'handle_test_gemini' ) );
 		add_action( 'admin_post_ttr_generate_draft', array( __CLASS__, 'handle_generate_draft' ) );
 	}
@@ -140,6 +141,18 @@ final class TTR_Recipe_Agent {
 			<p><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . self::POST_TYPE ) ); ?>">View saved AI recipe drafts</a></p>
 		</div>
 		<?php
+	}
+
+	public static function admin_notices() {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['page'], $_GET['ttr_notice'] ) || 'ttr-recipe-agent-settings' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+			return;
+		}
+		$notice = sanitize_key( wp_unslash( $_GET['ttr_notice'] ) );
+		if ( 'gemini_ok' === $notice ) {
+			echo '<div class="notice notice-success"><p>Gemini connection successful.</p></div>';
+		} elseif ( 'gemini_failed' === $notice ) {
+			echo '<div class="notice notice-error"><p>Gemini connection failed. Check the API key and model. More detail may be available in the server error log.</p></div>';
+		}
 	}
 
 	public static function render_settings_page() {
