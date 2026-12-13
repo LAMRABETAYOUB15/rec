@@ -1,0 +1,39 @@
+name: Package WordPress plugin
+
+on:
+  push:
+    branches:
+      - feature/recipe-agent-mvp
+    paths:
+      - "recipe-agent/**"
+      - ".github/workflows/package-plugin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate plugin entry file
+        run: |
+          test -f recipe-agent/table-talker-recipe-agent.php
+          grep -q "Plugin Name: Table Talker Recipe Agent" recipe-agent/table-talker-recipe-agent.php
+
+      - name: Build installable ZIP
+        run: |
+          mkdir -p dist
+          cd recipe-agent
+          zip -r ../dist/table-talker-recipe-agent.zip table-talker-recipe-agent.php readme.txt
+
+      - name: Upload WordPress plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: table-talker-recipe-agent
+          path: dist/table-talker-recipe-agent.zip
+          if-no-files-found: error
+          retention-days: 30
